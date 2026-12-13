@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+
+    <!-- Full-bleed OmniVODs navy gradient -->
+    <path android:pathData="M0,0h320v180h-320z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endColor="#0B0E14"
+                android:endX="300"
+                android:endY="170"
+                android:startColor="#172030"
+                android:startX="20"
+                android:startY="10"
+                android:type="linear" />
+        </aapt:attr>
+    </path>
+
+    <!-- Subtle sky-blue bottom accent line -->
+    <path android:pathData="M0,174h320v6h-320z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endColor="#0284C7"
+                android:endX="320"
+                android:endY="177"
+                android:startColor="#38BDF8"
+                android:startX="0"
+                android:startY="177"
+                android:type="linear" />
+        </aapt:attr>
+    </path>
+
+    <!-- Centered OmniVODs emblem (favicon.svg scaled 2.2x and centered at 160,88) -->
+    <group
+        android:scaleX="2.2"
+        android:scaleY="2.2"
+        android:translateX="89.6"
+        android:translateY="17.6">
+
+        <!-- Rounded card tile -->
+        <path
+            android:pathData="M17,2 H47 A15,15 0 0,1 62,17 V47 A15,15 0 0,1 47,62 H17 A15,15 0 0,1 2,47 V17 A15,15 0 0,1 17,2 Z"
+            android:strokeAlpha="0.35"
+            android:strokeColor="#38BDF8"
+            android:strokeWidth="2">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:endColor="#0B0E14"
+                    android:endX="60"
+                    android:endY="60"
+                    android:startColor="#172030"
+                    android:startX="4"
+                    android:startY="4"
+                    android:type="linear" />
+            </aapt:attr>
+        </path>
+
+        <!-- Eye outline -->
+        <path
+            android:pathData="M9.5,32 C15,21 22.8,16.5 32,16.5 C41.2,16.5 49,21 54.5,32 C49,43 41.2,47.5 32,47.5 C22.8,47.5 15,43 9.5,32 Z"
+            android:strokeLineJoin="round"
+            android:strokeWidth="4.2">
+            <aapt:attr name="android:strokeColor">
+                <gradient
+                    android:endColor="#0284C7"
+                    android:endX="54"
+                    android:endY="54"
+                    android:startColor="#38BDF8"
+                    android:startX="10"
+                    android:startY="10"
+                    android:type="linear" />
+            </aapt:attr>
+        </path>
+
+        <!-- Iris circle -->
+        <path android:pathData="M32,20.5 A11.5,11.5 0 1,0 32,43.5 A11.5,11.5 0 1,0 32,20.5 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:endColor="#0284C7"
+                    android:endX="54"
+                    android:endY="54"
+                    android:startColor="#38BDF8"
+                    android:startX="10"
+                    android:startY="10"
+                    android:type="linear" />
+            </aapt:attr>
+        </path>
+
+        <!-- White play triangle -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M29.2,26.8 C29.2,26 30.1,25.5 30.8,25.9 L38.3,30.9 C38.9,31.3 38.9,32.3 38.3,32.7 L30.8,37.7 C30.1,38.1 29.2,37.6 29.2,36.8 V26.8 Z" />
+    </group>
+</vector>

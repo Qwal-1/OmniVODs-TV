@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OmniVODs TV</string>
+    <string name="error_title">Could not load OmniVODs</string>
+    <string name="error_subtitle">Check your TV network connection and try again.</string>
+    <string name="action_retry">Retry</string>
+    <string name="press_back_again">Press Back again to exit</string>
+</resources>

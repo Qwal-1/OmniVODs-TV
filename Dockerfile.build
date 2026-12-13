@@ -1,0 +1,39 @@
+# Multi-stage Docker build to compile OmniVODs TV APK without installing JDK/Android SDK on host.
+# Usage:
+#   docker build -f Dockerfile.build --output type=local,dest=./build-out .
+# Optional custom URL for local LAN testing:
+#   docker build -f Dockerfile.build --build-arg OMNIVODS_URL=http://192.168.1.50:8080/ --output type=local,dest=./build-out .
+
+FROM eclipse-temurin:17-jdk-jammy AS builder
+
+ENV ANDROID_SDK_ROOT=/opt/android-sdk
+ENV PATH="${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin:${ANDROID_SDK_ROOT}/platform-tools:/opt/gradle/bin:${PATH}"
+
+ARG CMDLINE_TOOLS_URL=https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+ARG GRADLE_VERSION=8.11.1
+
+RUN apt-get update && apt-get install -y --no-install-recommends curl unzip && rm -rf /var/lib/apt/lists/*
+
+# Install Gradle
+RUN curl -fsSL "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip" -o /tmp/gradle.zip \
+    && unzip -q /tmp/gradle.zip -d /opt \
+    && mv "/opt/gradle-${GRADLE_VERSION}" /opt/gradle \
+    && rm /tmp/gradle.zip
+
+# Install Android SDK cmdline-tools + Platform 35 + Build-Tools 35
+RUN mkdir -p "${ANDROID_SDK_ROOT}/cmdline-tools" \
+    && curl -fsSL "${CMDLINE_TOOLS_URL}" -o /tmp/cmdline-tools.zip \
+    && unzip -q /tmp/cmdline-tools.zip -d "${ANDROID_SDK_ROOT}/cmdline-tools" \
+    && mv "${ANDROID_SDK_ROOT}/cmdline-tools/cmdline-tools" "${ANDROID_SDK_ROOT}/cmdline-tools/latest" \
+    && rm /tmp/cmdline-tools.zip \
+    && yes | sdkmanager --licenses >/dev/null \
+    && sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+WORKDIR /src
+COPY . .
+
+ARG OMNIVODS_URL=https://omnivods.com/
+RUN gradle --no-daemon assembleDebug -PomnivodsUrl="${OMNIVODS_URL}"
+
+FROM scratch AS export
+COPY --from=builder /src/app/build/outputs/apk/debug/app-debug.apk /omnivods-tv-debug.apk
