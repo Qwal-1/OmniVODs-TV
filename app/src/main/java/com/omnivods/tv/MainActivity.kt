@@ -39,6 +39,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var appUpdater: AppUpdater
     private var mediaSession: MediaSession? = null
     private var checkedUpdateOnLaunch = false
+    private var lastKeepScreenOn: Boolean? = null
 
     @Volatile
     private var textInputActive = false
@@ -179,8 +180,13 @@ class MainActivity : AppCompatActivity() {
         settings.loadWithOverviewMode = true
         settings.useWideViewPort = true
         settings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
-        // Keep Android's native WebView UA so hardware HLS video decoding (Kick) works cleanly on TV.
-        settings.userAgentString = "${settings.userAgentString} OmniVODsTV/1.0"
+        // Keep Android's native Chrome WebView UA (not desktop Linux) so hardware HLS decoding
+        // (Kick) works cleanly, but strip "; wv" and "Version/4.0" so YouTube embeds aren't
+        // throttled as a restricted WebView.
+        val cleanAndroidChromeUa = settings.userAgentString
+            .replace("; wv)", ")")
+            .replace(Regex("Version/\\d+\\.\\d+\\s+"), "")
+        settings.userAgentString = "$cleanAndroidChromeUa OmniVODsTV/1.0"
 
         val cookies = CookieManager.getInstance()
         cookies.setAcceptCookie(true)
@@ -191,6 +197,8 @@ class MainActivity : AppCompatActivity() {
                 textInputActive = active
             },
             onKeepScreenOnChanged = { keepOn ->
+                if (lastKeepScreenOn == keepOn) return@TvJsBridge
+                lastKeepScreenOn = keepOn
                 runOnUiThread {
                     updateMediaPlaybackState(keepOn)
                     if (keepOn) {
