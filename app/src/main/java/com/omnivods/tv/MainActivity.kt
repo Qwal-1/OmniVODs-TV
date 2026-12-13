@@ -26,6 +26,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
 
 class MainActivity : AppCompatActivity() {
 
@@ -191,6 +193,16 @@ class MainActivity : AppCompatActivity() {
         val cookies = CookieManager.getInstance()
         cookies.setAcceptCookie(true)
         cookies.setAcceptThirdPartyCookies(webView, true)
+
+        // Force YouTube embeds to use H.264 (hardware-decoded via OMX.Nvidia.h264.decode on
+        // Shield TV) instead of AV1/VP9 which fall back to laggy CPU software decoding in WebView.
+        if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+            WebViewCompat.addDocumentStartJavaScript(
+                webView,
+                YOUTUBE_FORCE_H264_JS,
+                setOf("https://www.youtube.com", "https://www.youtube-nocookie.com"),
+            )
+        }
 
         val bridge = TvJsBridge(
             onTextInputActiveChanged = { active ->
@@ -403,5 +415,37 @@ class MainActivity : AppCompatActivity() {
         webView.removeJavascriptInterface("OmniVodsTV")
         webView.destroy()
         super.onDestroy()
+    }
+
+    companion object {
+        private const val YOUTUBE_FORCE_H264_JS = """
+            (function() {
+              var isSlowCodec = function(t) {
+                return typeof t === 'string' && /(av01|av1|vp09|vp9)/i.test(t);
+              };
+              if (window.MediaSource && MediaSource.isTypeSupported) {
+                var origMse = MediaSource.isTypeSupported.bind(MediaSource);
+                MediaSource.isTypeSupported = function(t) {
+                  return isSlowCodec(t) ? false : origMse(t);
+                };
+              }
+              if (window.HTMLMediaElement && HTMLMediaElement.prototype.canPlayType) {
+                var origCanPlay = HTMLMediaElement.prototype.canPlayType;
+                HTMLMediaElement.prototype.canPlayType = function(t) {
+                  return isSlowCodec(t) ? '' : origCanPlay.call(this, t);
+                };
+              }
+              if (navigator.mediaCapabilities && navigator.mediaCapabilities.decodingInfo) {
+                var origDec = navigator.mediaCapabilities.decodingInfo.bind(navigator.mediaCapabilities);
+                navigator.mediaCapabilities.decodingInfo = function(cfg) {
+                  var ct = cfg && cfg.video && cfg.video.contentType;
+                  if (isSlowCodec(ct)) {
+                    return Promise.resolve({ supported: false, smooth: false, powerEfficient: false });
+                  }
+                  return origDec(cfg);
+                };
+              }
+            })();
+        """
     }
 }
