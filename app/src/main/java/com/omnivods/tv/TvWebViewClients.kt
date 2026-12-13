@@ -27,6 +27,11 @@ class TvWebViewClient(
         "kick.com",
         "twitch.tv",
         "rumble.com",
+        "odysee.com",
+        "vimeo.com",
+        "facebook.com",
+        "linkers.ooo",
+        "angelthump.com",
         "destiny.gg",
         "discord.com",
     )

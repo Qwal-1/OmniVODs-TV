@@ -1,8 +1,12 @@
 package com.omnivods.tv
 
 import android.annotation.SuppressLint
+import android.content.Intent
 import android.graphics.Color
+import android.media.session.MediaSession
+import android.media.session.PlaybackState
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -32,6 +36,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var errorDetail: TextView
     private lateinit var retryButton: Button
     private lateinit var chromeClient: TvWebChromeClient
+    private var mediaSession: MediaSession? = null
 
     @Volatile
     private var textInputActive = false
@@ -67,7 +72,83 @@ class MainActivity : AppCompatActivity() {
         }
 
         configureWebView()
+        setupMediaSession()
         webView.loadUrl(BuildConfig.OMNIVODS_URL)
+    }
+
+    private fun setupMediaSession() {
+        val session = MediaSession(this, "OmniVODsTV")
+        session.setCallback(object : MediaSession.Callback() {
+            override fun onPlay() {
+                updateMediaPlaybackState(true)
+                dispatchTvKeyToWeb("play")
+            }
+
+            override fun onPause() {
+                updateMediaPlaybackState(false)
+                dispatchTvKeyToWeb("pause")
+            }
+
+            override fun onFastForward() {
+                dispatchTvKeyToWeb("fast_forward")
+            }
+
+            override fun onRewind() {
+                dispatchTvKeyToWeb("rewind")
+            }
+
+            override fun onMediaButtonEvent(mediaButtonIntent: Intent): Boolean {
+                val keyEvent: KeyEvent? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    mediaButtonIntent.getParcelableExtra(Intent.EXTRA_KEY_EVENT, KeyEvent::class.java)
+                } else {
+                    @Suppress("DEPRECATION")
+                    mediaButtonIntent.getParcelableExtra(Intent.EXTRA_KEY_EVENT)
+                }
+                if (keyEvent != null && keyEvent.action == KeyEvent.ACTION_DOWN) {
+                    val action = when (keyEvent.keyCode) {
+                        KeyEvent.KEYCODE_HEADSETHOOK,
+                        KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> "play_pause"
+                        KeyEvent.KEYCODE_MEDIA_PLAY -> "play"
+                        KeyEvent.KEYCODE_MEDIA_PAUSE -> "pause"
+                        KeyEvent.KEYCODE_MEDIA_REWIND -> "rewind"
+                        KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> "fast_forward"
+                        else -> null
+                    }
+                    if (action != null) {
+                        dispatchTvKeyToWeb(action)
+                        return true
+                    }
+                }
+                return super.onMediaButtonEvent(mediaButtonIntent)
+            }
+        })
+        session.isActive = true
+        mediaSession = session
+        updateMediaPlaybackState(false)
+    }
+
+    private fun updateMediaPlaybackState(isPlaying: Boolean) {
+        val state = if (isPlaying) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED
+        val playbackState = PlaybackState.Builder()
+            .setActions(
+                PlaybackState.ACTION_PLAY or
+                    PlaybackState.ACTION_PAUSE or
+                    PlaybackState.ACTION_PLAY_PAUSE or
+                    PlaybackState.ACTION_REWIND or
+                    PlaybackState.ACTION_FAST_FORWARD
+            )
+            .setState(state, PlaybackState.PLAYBACK_POSITION_UNKNOWN, if (isPlaying) 1.0f else 0f)
+            .build()
+        mediaSession?.setPlaybackState(playbackState)
+    }
+
+    private fun dispatchTvKeyToWeb(action: String, isRepeat: Boolean = false) {
+        runOnUiThread {
+            webView.evaluateJavascript(
+                "window.__omnivodsTvKey && window.__omnivodsTvKey('$action', $isRepeat)",
+                null,
+            )
+        }
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -97,6 +178,7 @@ class MainActivity : AppCompatActivity() {
             },
             onKeepScreenOnChanged = { keepOn ->
                 runOnUiThread {
+                    updateMediaPlaybackState(keepOn)
                     if (keepOn) {
                         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                     } else {
@@ -209,6 +291,7 @@ class MainActivity : AppCompatActivity() {
         KeyEvent.KEYCODE_ENTER,
         KeyEvent.KEYCODE_NUMPAD_ENTER -> "select"
         KeyEvent.KEYCODE_BACK -> "back"
+        KeyEvent.KEYCODE_HEADSETHOOK,
         KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> "play_pause"
         KeyEvent.KEYCODE_MEDIA_PLAY -> "play"
         KeyEvent.KEYCODE_MEDIA_PAUSE -> "pause"
@@ -249,6 +332,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onPause() {
         super.onPause()
+        mediaSession?.isActive = false
         CookieManager.getInstance().flush()
         webView.onPause()
     }
@@ -256,11 +340,15 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         enterImmersiveMode()
+        mediaSession?.isActive = true
         webView.onResume()
     }
 
     override fun onDestroy() {
         mainHandler.removeCallbacks(selectLongPressRunnable)
+        mediaSession?.isActive = false
+        mediaSession?.release()
+        mediaSession = null
         webView.removeJavascriptInterface("OmniVodsTV")
         webView.destroy()
         super.onDestroy()
