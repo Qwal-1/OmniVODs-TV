@@ -8,6 +8,8 @@ val omnivodsUrl: String = (project.findProperty("omnivodsUrl") as String?)
     ?.ifEmpty { null }
     ?: "https://omnivods.com/"
 
+val releaseKeystorePath: String? = System.getenv("KEYSTORE_FILE")?.takeIf { it.isNotBlank() }
+
 android {
     namespace = "com.omnivods.tv"
     compileSdk = 35
@@ -16,8 +18,8 @@ android {
         applicationId = "com.omnivods.tv"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.0.1"
+        versionCode = 2
+        versionName = "0.0.2"
 
         buildConfigField("String", "OMNIVODS_URL", "\"$omnivodsUrl\"")
     }
@@ -26,9 +28,25 @@ android {
         buildConfig = true
     }
 
+    signingConfigs {
+        if (releaseKeystorePath != null) {
+            create("release") {
+                storeFile = file(releaseKeystorePath)
+                storePassword = System.getenv("KEYSTORE_PASSWORD") ?: ""
+                keyAlias = System.getenv("KEY_ALIAS") ?: "omnivods-tv"
+                keyPassword = System.getenv("KEY_PASSWORD") ?: ""
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = if (releaseKeystorePath != null) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"

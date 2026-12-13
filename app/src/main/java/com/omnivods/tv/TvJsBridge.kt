@@ -10,6 +10,8 @@ class TvJsBridge(
     private val onTextInputActiveChanged: (Boolean) -> Unit,
     private val onKeepScreenOnChanged: (Boolean) -> Unit,
     private val onExitRequested: () -> Unit,
+    private val onCheckForUpdate: () -> Unit,
+    private val onInstallUpdate: (String) -> Unit,
 ) {
     @JavascriptInterface
     fun setTextInputActive(active: Boolean) {
@@ -29,5 +31,18 @@ class TvJsBridge(
     @JavascriptInterface
     fun flushCookies() {
         CookieManager.getInstance().flush()
+    }
+
+    @JavascriptInterface
+    fun getAppVersion(): String = BuildConfig.VERSION_NAME
+
+    @JavascriptInterface
+    fun checkForUpdate() {
+        onCheckForUpdate()
+    }
+
+    @JavascriptInterface
+    fun installUpdate(downloadUrl: String) {
+        onInstallUpdate(downloadUrl)
     }
 }

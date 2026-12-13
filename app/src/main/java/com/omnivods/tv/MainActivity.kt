@@ -36,7 +36,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var errorDetail: TextView
     private lateinit var retryButton: Button
     private lateinit var chromeClient: TvWebChromeClient
+    private lateinit var appUpdater: AppUpdater
     private var mediaSession: MediaSession? = null
+    private var checkedUpdateOnLaunch = false
 
     @Volatile
     private var textInputActive = false
@@ -71,6 +73,7 @@ class MainActivity : AppCompatActivity() {
             webView.loadUrl(BuildConfig.OMNIVODS_URL)
         }
 
+        appUpdater = AppUpdater(this)
         configureWebView()
         setupMediaSession()
         webView.loadUrl(BuildConfig.OMNIVODS_URL)
@@ -142,6 +145,17 @@ class MainActivity : AppCompatActivity() {
         mediaSession?.setPlaybackState(playbackState)
     }
 
+    private fun triggerUpdateCheck() {
+        appUpdater.checkForUpdate { json ->
+            runOnUiThread {
+                webView.evaluateJavascript(
+                    "window.__omnivodsTvUpdate && window.__omnivodsTvUpdate($json)",
+                    null,
+                )
+            }
+        }
+    }
+
     private fun dispatchTvKeyToWeb(action: String, isRepeat: Boolean = false) {
         runOnUiThread {
             webView.evaluateJavascript(
@@ -189,6 +203,31 @@ class MainActivity : AppCompatActivity() {
             onExitRequested = {
                 runOnUiThread { handleRootBackExit() }
             },
+            onCheckForUpdate = {
+                triggerUpdateCheck()
+            },
+            onInstallUpdate = { url ->
+                appUpdater.downloadAndInstall(
+                    downloadUrl = url,
+                    onProgress = { pct ->
+                        runOnUiThread {
+                            webView.evaluateJavascript(
+                                "window.__omnivodsTvUpdateProgress && window.__omnivodsTvUpdateProgress($pct)",
+                                null,
+                            )
+                        }
+                    },
+                    onError = { msg ->
+                        val escaped = org.json.JSONObject.quote(msg)
+                        runOnUiThread {
+                            webView.evaluateJavascript(
+                                "window.__omnivodsTvUpdateError && window.__omnivodsTvUpdateError($escaped)",
+                                null,
+                            )
+                        }
+                    },
+                )
+            },
         )
         webView.addJavascriptInterface(bridge, "OmniVodsTV")
 
@@ -204,6 +243,10 @@ class MainActivity : AppCompatActivity() {
                 hasLoadedOnce = true
                 loadingSpinner.visibility = View.GONE
                 CookieManager.getInstance().flush()
+                if (!checkedUpdateOnLaunch) {
+                    checkedUpdateOnLaunch = true
+                    triggerUpdateCheck()
+                }
             },
             onMainFrameError = { detail ->
                 loadingSpinner.visibility = View.GONE
