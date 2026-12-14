@@ -165,4 +165,4 @@ docker build -f Dockerfile.build --target builder \
 
 ### GitHub Actions
 
-Pushes to `main` build `omnivods-tv.apk` as a workflow artifact; pushing a `v*` tag builds a signed release APK and attaches it to the GitHub Release.
+Pushing a `v*` tag (or triggering the workflow manually) builds a signed release APK and attaches it to the GitHub Release.
