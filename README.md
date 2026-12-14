@@ -4,6 +4,16 @@ Android TV companion app for [OmniVODs](https://omnivods.com) ([Qwal-1/OmniVODs]
 
 Works on **Nvidia Shield TV**, **Chromecast with Google TV**, **Google TV Streamer**, **Android TV smart TVs** (Sony, TCL, Hisense, etc.), and **Amazon Fire TV**.
 
+## Screenshots
+
+| TV VOD Library |
+| :---: |
+| ![OmniVODs TV Library](docs/screenshots/tv-library.png) |
+
+| Transparent Chat Overlay & Player Bar | Live DGG Chat & Community Embeds |
+| :---: | :---: |
+| ![OmniVODs TV Watch Overlay](docs/screenshots/tv-watch.png) | ![OmniVODs TV Live DGG](docs/screenshots/tv-live.png) |
+
 ## Features
 
 - **TV-first interface**: D-pad navigation across the VOD library, search, filters, LWOD chapters, and Custom VODs (with optional start date/time)
