@@ -185,13 +185,22 @@ class AppUpdater(private val activity: Activity) {
                     "${BuildConfig.APPLICATION_ID}.fileprovider",
                     outFile,
                 )
-                val installIntent = Intent(Intent.ACTION_VIEW).apply {
-                    setDataAndType(apkUri, "application/vnd.android.package-archive")
-                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                }
                 activity.runOnUiThread {
-                    activity.startActivity(installIntent)
+                    try {
+                        @Suppress("DEPRECATION")
+                        val installIntent = Intent(Intent.ACTION_INSTALL_PACKAGE).apply {
+                            data = apkUri
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            putExtra(Intent.EXTRA_NOT_UNKNOWN_SOURCE, true)
+                        }
+                        activity.startActivity(installIntent)
+                    } catch (_: Exception) {
+                        val fallbackIntent = Intent(Intent.ACTION_VIEW).apply {
+                            setDataAndType(apkUri, "application/vnd.android.package-archive")
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        }
+                        activity.startActivity(fallbackIntent)
+                    }
                 }
             } catch (e: Exception) {
                 onError(e.message ?: "Download failed")
