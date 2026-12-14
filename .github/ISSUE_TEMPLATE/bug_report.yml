@@ -1,0 +1,65 @@
+name: Bug Report
+description: Report a bug, playback issue, remote navigation glitch, or Live DGG embed problem
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue! Fill out what you can below so it's easy to reproduce and fix.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected Area
+      description: Which part of OmniVODs TV is affected?
+      options:
+        - Live DGG & Embeds
+        - Video Player (YouTube / Kick / Custom VOD)
+        - Chat Overlay / Live Chat / Chat Replay
+        - Remote / D-Pad Navigation & Focus
+        - TV UI / Layout / Performance
+        - QR Sign-In / Watch Progress Sync
+        - In-App Updater / Installation
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug and what you expected to happen instead.
+      placeholder: e.g., Chat overlay stopped scrolling after switching Live DGG embeds...
+    validations:
+      required: true
+
+  - type: input
+    id: vod_or_embed
+    attributes:
+      label: Affected VOD, Embed, or Screen (if applicable)
+      description: Mention the VOD title/date, embed platform/URL, or screen where the issue occurs.
+      placeholder: e.g., Live DGG Rumble embed / 2026-12-14 Kick VOD (around 1:23:45)
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: How can we trigger the issue?
+      placeholder: |
+        1. Open ...
+        2. Press ...
+        3. Observe ...
+
+  - type: input
+    id: environment
+    attributes:
+      label: TV Device, Android Version & App Version
+      description: Helps reproduce device-, WebView-, or remote-specific bugs.
+      placeholder: e.g., Nvidia Shield TV Pro (Android TV 11), OmniVODs TV v0.2.0
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Photos, Videos, or Extra Details
+      description: Optional photos/videos of the issue, remote type (Bluetooth/IR), or anything else relevant.
