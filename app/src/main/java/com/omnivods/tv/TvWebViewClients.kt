@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.view.View
 import android.view.ViewGroup
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
@@ -16,6 +17,7 @@ class TvWebViewClient(
     private val onPageStartedLoad: () -> Unit,
     private val onPageFinishedLoad: () -> Unit,
     private val onMainFrameError: (String) -> Unit,
+    private val onRendererGone: (didCrash: Boolean) -> Unit,
 ) : WebViewClient() {
 
     private val allowedHostSuffixes = listOf(
@@ -71,6 +73,13 @@ class TvWebViewClient(
                 ?: "Network error while loading ${Uri.parse(BuildConfig.OMNIVODS_URL).host}"
             onMainFrameError(detail)
         }
+    }
+
+    override fun onRenderProcessGone(view: WebView?, detail: RenderProcessGoneDetail?): Boolean {
+        // Recover gracefully instead of letting Android hard-crash the activity when lmkd kills
+        // the WebView renderer under low-RAM pressure on 3 GB TV boxes.
+        onRendererGone(detail?.didCrash() == true)
+        return true
     }
 }
 

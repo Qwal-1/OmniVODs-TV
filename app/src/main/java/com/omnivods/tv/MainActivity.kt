@@ -1,6 +1,7 @@
 package com.omnivods.tv
 
 import android.annotation.SuppressLint
+import android.content.ComponentCallbacks2
 import android.content.Intent
 import android.graphics.Color
 import android.media.session.MediaSession
@@ -12,10 +13,12 @@ import android.os.Handler
 import android.os.Looper
 import android.view.KeyEvent
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import android.webkit.CookieManager
 import android.webkit.WebSettings
 import android.webkit.WebView
+import java.util.concurrent.Executors
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -31,6 +34,7 @@ import androidx.webkit.WebViewFeature
 
 class MainActivity : AppCompatActivity() {
 
+    private lateinit var rootContainer: FrameLayout
     private lateinit var webView: WebView
     private lateinit var fullscreenContainer: FrameLayout
     private lateinit var loadingSpinner: ProgressBar
@@ -39,6 +43,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var retryButton: Button
     private lateinit var chromeClient: TvWebChromeClient
     private lateinit var appUpdater: AppUpdater
+    private val ioExecutor = Executors.newSingleThreadExecutor()
     private var mediaSession: MediaSession? = null
     private var checkedUpdateOnLaunch = false
     private var lastKeepScreenOn: Boolean? = null
@@ -63,6 +68,7 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
         enterImmersiveMode()
 
+        rootContainer = findViewById(R.id.rootContainer)
         webView = findViewById(R.id.webView)
         fullscreenContainer = findViewById(R.id.fullscreenContainer)
         loadingSpinner = findViewById(R.id.loadingSpinner)
@@ -262,7 +268,7 @@ class MainActivity : AppCompatActivity() {
             onPageFinishedLoad = {
                 hasLoadedOnce = true
                 loadingSpinner.visibility = View.GONE
-                CookieManager.getInstance().flush()
+                flushCookiesAsync()
                 if (!checkedUpdateOnLaunch) {
                     checkedUpdateOnLaunch = true
                     triggerUpdateCheck()
@@ -271,6 +277,9 @@ class MainActivity : AppCompatActivity() {
             onMainFrameError = { detail ->
                 loadingSpinner.visibility = View.GONE
                 showErrorOverlay(detail)
+            },
+            onRendererGone = { didCrash ->
+                runOnUiThread { recoverFromRendererGone(didCrash) }
             },
         )
 
@@ -393,10 +402,66 @@ class MainActivity : AppCompatActivity() {
             WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
     }
 
+    private fun flushCookiesAsync() {
+        ioExecutor.execute {
+            try {
+                CookieManager.getInstance().flush()
+            } catch (_: Throwable) {
+                // Ignore transient flush failures during shutdown.
+            }
+        }
+    }
+
+    private fun recoverFromRendererGone(didCrash: Boolean) {
+        if (isFinishing || isDestroyed) return
+        val lastUrl = try {
+            webView.url?.takeIf { it.startsWith("http://") || it.startsWith("https://") }
+        } catch (_: Throwable) {
+            null
+        } ?: BuildConfig.OMNIVODS_URL
+
+        try {
+            rootContainer.removeView(webView)
+            webView.removeJavascriptInterface("OmniVodsTV")
+            webView.destroy()
+        } catch (_: Throwable) {
+            // Best-effort cleanup of dead WebView instance.
+        }
+
+        val fresh = WebView(this).apply {
+            layoutParams = FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT,
+            )
+        }
+        rootContainer.addView(fresh, 0)
+        webView = fresh
+        hasLoadedOnce = false
+        loadingSpinner.visibility = View.VISIBLE
+        configureWebView()
+        Toast.makeText(
+            this,
+            if (didCrash) "Player crashed — reloading..." else "Low memory — reloading...",
+            Toast.LENGTH_SHORT,
+        ).show()
+        webView.loadUrl(lastUrl)
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_MODERATE && ::webView.isInitialized) {
+            try {
+                webView.clearCache(false)
+            } catch (_: Throwable) {
+                // Ignore if WebView is already destroyed.
+            }
+        }
+    }
+
     override fun onPause() {
         super.onPause()
         mediaSession?.isActive = false
-        CookieManager.getInstance().flush()
+        flushCookiesAsync()
         webView.onPause()
     }
 
@@ -414,6 +479,7 @@ class MainActivity : AppCompatActivity() {
         mediaSession = null
         webView.removeJavascriptInterface("OmniVodsTV")
         webView.destroy()
+        ioExecutor.shutdown()
         super.onDestroy()
     }
 
