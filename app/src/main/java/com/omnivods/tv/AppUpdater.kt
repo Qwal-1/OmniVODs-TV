@@ -96,7 +96,7 @@ class AppUpdater(private val activity: Activity) {
         onError: (String) -> Unit,
     ) {
         if (downloading) return
-        if (!isAllowedDownloadUrl(downloadUrl)) {
+        if (!UpdateUrlPolicy.isReleaseApk(downloadUrl)) {
             onError("Untrusted download URL")
             return
         }
@@ -142,6 +142,10 @@ class AppUpdater(private val activity: Activity) {
                     if (status in 300..399 && redirects < 5) {
                         val loc = conn.getHeaderField("Location") ?: break
                         conn.disconnect()
+                        if (!UpdateUrlPolicy.isAllowedRedirect(loc)) {
+                            onError("Untrusted download redirect")
+                            return@execute
+                        }
                         currentUrl = loc
                         redirects++
                     } else {
@@ -208,16 +212,6 @@ class AppUpdater(private val activity: Activity) {
                 downloading = false
             }
         }
-    }
-
-    private fun isAllowedDownloadUrl(url: String): Boolean {
-        val u = Uri.parse(url)
-        val host = u.host?.lowercase() ?: return false
-        return u.scheme == "https" && (
-            host == "github.com" ||
-                host.endsWith(".githubusercontent.com") ||
-                host == "omnivods.com"
-            )
     }
 
     private fun compareSemver(a: String, b: String): Int {
