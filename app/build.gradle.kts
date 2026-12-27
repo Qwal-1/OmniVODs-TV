@@ -18,8 +18,8 @@ android {
         applicationId = "com.omnivods.tv"
         minSdk = 26
         targetSdk = 35
-        versionCode = 7
-        versionName = "0.0.7"
+        versionCode = 8
+        versionName = "0.0.8"
 
         buildConfigField("String", "OMNIVODS_URL", "\"$omnivodsUrl\"")
     }
