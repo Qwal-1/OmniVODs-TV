@@ -17,7 +17,7 @@ Works on **Nvidia Shield TV**, **Chromecast with Google TV**, **Google TV Stream
 ## Features
 
 - **TV-first interface**: D-pad navigation across the VOD library, search, filters, LWOD chapters, and Custom VODs (with optional start date/time)
-- **SmartTube-style player controls**: Compact circular icon bar, focusable seekbar, accumulated `±10s` seeking, chapter skipping, and Bluetooth headphone play/pause
+- **SmartTube-style player controls**: Compact button bar, seek bar with chapter marks, skips that start at once and add up, chapter skipping, and Bluetooth headphone play/pause
 - **S0undTV-style transparent chat overlay**: Side-by-side or transparent overlay snapped to any of the 8 screen edges/corners with live size, width/height, and background opacity editing
 - **Live DGG mode**: Native live DGG chat (with emotes & flairs) alongside DGG's live/hosted/recommended embeds (Kick, YouTube, Twitch, Linkers, AngelThump, Rumble, Vimeo, Odysee, Facebook) or **Chat Only**
 - **QR code login**: Sign in with Destiny.gg, Discord, or Google from your phone — no typing passwords on a TV remote
@@ -89,8 +89,8 @@ adb install -r omnivods-tv.apk
 Once installed (v0.0.2+), **you don't need to sideload updates manually**:
 
 1. OmniVODs TV checks GitHub Releases automatically on launch.
-2. When a new version is available, **Updates** in the left sidebar shows a green **`NEW`** badge.
-3. Select **Updates → Install** — the app downloads the update with a progress bar and opens Android TV's **Update** prompt.
+2. When a new version is available, **Update App** appears at the top of the left sidebar.
+3. Select **Update App → Install** — the app downloads the update with a progress bar and opens Android TV's **Update** prompt.
 4. *(First in-app update only)* Android TV will ask you to allow **"Install unknown apps"** for **OmniVODs TV** — toggle it **ON**, press **Back**, and click **Install** again.
 
 > **Note:** Most UI, player, chat overlay, and Live DGG improvements are served live from `omnivods.com` and appear automatically without even needing an app update.
@@ -122,8 +122,8 @@ Sign in to sync your watch progress and chat preferences across desktop, mobile,
 | --- | --- |
 | `OK / Center` | Open / interact with player bar |
 | `Play / Pause` (or Bluetooth headphones) | Play / Pause without opening the bar |
-| `Left` / `Right` | Seek `-10s` / `+10s` (press repeatedly to accumulate before seeking) |
-| `Up` / `Down` | Open player bar / jump between seekbar and control buttons |
+| `Left` / `Right` | Skip `-10s` / `+10s` (press again to add up, hold to go faster). On the seek bar: `15s` |
+| `Up` / `Down` | Open the player bar on the seek bar / on the buttons, then move between the two |
 | `Back` | Close drawer/bar, or return to library |
 
 ### Modify Chat (Overlay Mode)
