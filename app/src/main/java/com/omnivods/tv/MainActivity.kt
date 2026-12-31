@@ -3,7 +3,6 @@ package com.omnivods.tv
 import android.annotation.SuppressLint
 import android.content.ComponentCallbacks2
 import android.content.Intent
-import android.graphics.Color
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
 import android.net.Uri
@@ -177,7 +176,7 @@ class MainActivity : AppCompatActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     private fun configureWebView() {
         WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
-        webView.setBackgroundColor(Color.parseColor("#0B0C0E"))
+        webView.setBackgroundColor(getColor(R.color.page))
         webView.isFocusable = true
         webView.isFocusableInTouchMode = true
 

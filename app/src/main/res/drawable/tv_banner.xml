@@ -6,7 +6,7 @@
     android:viewportWidth="320"
     android:viewportHeight="180">
 
-    <!-- The website's default blue-violet fade (the "fade" colour in palettes.css, 172deg) -->
+    <!-- The website's default dark blue-violet fade, 172deg (palettes.css) -->
     <path android:pathData="M0,0h320v180h-320z">
         <aapt:attr name="android:fillColor">
             <gradient
@@ -15,10 +15,10 @@
                 android:startX="144.5"
                 android:startY="-20.3"
                 android:type="linear">
-                <item android:color="#103457" android:offset="0" />
-                <item android:color="#1F2C61" android:offset="0.32" />
-                <item android:color="#2F1D60" android:offset="0.64" />
-                <item android:color="#33104F" android:offset="1" />
+                <item android:color="#10375A" android:offset="0" />
+                <item android:color="#182F58" android:offset="0.38" />
+                <item android:color="#222852" android:offset="0.72" />
+                <item android:color="#2C2350" android:offset="1" />
             </gradient>
         </aapt:attr>
     </path>

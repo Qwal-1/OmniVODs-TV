@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The TV colours of the website (web/src/tv.css), for what shows before or instead of it -->
+<resources>
+    <color name="page">#103457</color>
+    <color name="ink">#F7FBFF</color>
+    <color name="ink_soft">#A9C8E4</color>
+    <color name="highlight">#AEBCFF</color>
+    <color name="on_highlight">#0C1546</color>
+</resources>

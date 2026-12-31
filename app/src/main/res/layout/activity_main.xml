@@ -3,13 +3,13 @@
     android:id="@+id/rootContainer"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0B0C0E">
+    android:background="@color/page">
 
     <WebView
         android:id="@+id/webView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#0B0C0E" />
+        android:background="@color/page" />
 
     <!-- Container for HTML5 fullscreen video (WebChromeClient.onShowCustomView) -->
     <FrameLayout
@@ -32,7 +32,7 @@
         android:id="@+id/errorOverlay"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#0B0C0E"
+        android:background="@color/page"
         android:gravity="center"
         android:orientation="vertical"
         android:padding="48dp"
@@ -43,7 +43,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/error_title"
-            android:textColor="#F4F4F5"
+            android:textColor="@color/ink"
             android:textSize="26sp"
             android:textStyle="bold" />
 
@@ -54,7 +54,7 @@
             android:layout_marginTop="12dp"
             android:gravity="center"
             android:text="@string/error_subtitle"
-            android:textColor="#A1A1AA"
+            android:textColor="@color/ink_soft"
             android:textSize="16sp" />
 
         <Button
@@ -62,7 +62,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="28dp"
-            android:backgroundTint="#0284C7"
+            android:background="@drawable/button_pill"
             android:focusable="true"
             android:focusableInTouchMode="true"
             android:paddingStart="32dp"
@@ -70,7 +70,8 @@
             android:paddingEnd="32dp"
             android:paddingBottom="12dp"
             android:text="@string/action_retry"
-            android:textColor="#FFFFFF"
+            android:textAllCaps="false"
+            android:textColor="@color/on_highlight"
             android:textSize="16sp" />
     </LinearLayout>
 </FrameLayout>
